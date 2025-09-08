@@ -1,0 +1,262 @@
+--== DS SCRIPTS v2.04 ==--
+-- Visual Only Script: Fake Inventory, Egg Randomizer, Mutation Finder, Progress Loading
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local StarterGui = game:GetService("StarterGui")
+local Lighting = game:GetService("Lighting")
+
+--== Disable controls while loading ==--
+local PlayerModule = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"))
+local Controls = PlayerModule:GetControls()
+Controls:Disable()
+
+--== ScreenGui ==--
+local screenGui = Instance.new("ScreenGui", playerGui)
+screenGui.Name = "DSScripts_v204"
+screenGui.ResetOnSpawn = false
+
+--== Blur Effect ==--
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = Lighting
+for i = 1,20 do
+    blur.Size = i
+    task.wait(0.05)
+end
+
+--== Loading Frame ==--
+local loadingFrame = Instance.new("Frame", screenGui)
+loadingFrame.Size = UDim2.new(0,420,0,220)
+loadingFrame.Position = UDim2.new(0.5,-210,0.5,-110)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+loadingFrame.BackgroundTransparency = 0.2
+local corner = Instance.new("UICorner", loadingFrame)
+corner.CornerRadius = UDim.new(0,15)
+
+local loadingLabel = Instance.new("TextLabel", loadingFrame)
+loadingLabel.Size = UDim2.new(1,0,0.6,0)
+loadingLabel.BackgroundTransparency = 1
+loadingLabel.Text = "Loading DS Scripts..."
+loadingLabel.TextColor3 = Color3.fromRGB(255,255,255)
+loadingLabel.Font = Enum.Font.GothamBold
+loadingLabel.TextScaled = true
+
+-- progress bar bg
+local barBG = Instance.new("Frame", loadingFrame)
+barBG.Size = UDim2.new(0.9,0,0.15,0)
+barBG.Position = UDim2.new(0.05,0,0.7,0)
+barBG.BackgroundColor3 = Color3.fromRGB(50,50,50)
+local barCorner = Instance.new("UICorner", barBG)
+barCorner.CornerRadius = UDim.new(0,10)
+
+-- progress fill
+local barFill = Instance.new("Frame", barBG)
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = Color3.fromRGB(80,180,80)
+local fillCorner = Instance.new("UICorner", barFill)
+fillCorner.CornerRadius = UDim.new(0,10)
+
+-- percent label
+local percentLabel = Instance.new("TextLabel", loadingFrame)
+percentLabel.Size = UDim2.new(1,0,0.2,0)
+percentLabel.Position = UDim2.new(0,0,0.85,0)
+percentLabel.BackgroundTransparency = 1
+percentLabel.Text = "0%"
+percentLabel.TextColor3 = Color3.fromRGB(255,255,255)
+percentLabel.Font = Enum.Font.GothamBold
+percentLabel.TextScaled = true
+
+-- 50s progress
+for i = 1,100 do
+    barFill.Size = UDim2.new(i/100,0,1,0)
+    percentLabel.Text = tostring(i).."%"
+    task.wait(0.5)
+end
+
+loadingFrame:Destroy()
+blur:Destroy()
+
+--== Intro Text ==--
+local intro = Instance.new("TextLabel", screenGui)
+intro.Size = UDim2.new(1,0,1,0)
+intro.BackgroundTransparency = 1
+intro.Text = "WELCOME TO DS SCRIPTS v2.04"
+intro.TextColor3 = Color3.fromRGB(255,255,255)
+intro.Font = Enum.Font.GothamBold
+intro.TextScaled = true
+intro.TextTransparency = 1
+
+for i = 1,30 do
+    intro.TextTransparency = 1 - (i/30)
+    task.wait(0.05)
+end
+task.wait(2)
+for i = 1,30 do
+    intro.TextTransparency = i/30
+    task.wait(0.05)
+end
+intro:Destroy()
+Controls:Enable()
+
+--== Main Frame ==--
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0,250,0,300)
+frame.Position = UDim2.new(0.5,-125,0.5,-150)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+local uiCorner = Instance.new("UICorner", frame)
+uiCorner.CornerRadius = UDim.new(0,12)
+
+-- Close Button
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.new(0,30,0,30)
+closeBtn.Position = UDim2.new(1,-35,0,5)
+closeBtn.Text = "X"
+closeBtn.BackgroundColor3 = Color3.fromRGB(200,50,50)
+local closeCorner = Instance.new("UICorner", closeBtn)
+closeCorner.CornerRadius = UDim.new(1,0)
+
+-- Showcase Button
+local showcaseBtn = Instance.new("TextButton", screenGui)
+showcaseBtn.Size = UDim2.new(0,120,0,40)
+showcaseBtn.Position = UDim2.new(0.5,-60,0,20)
+showcaseBtn.Text = "Show DS Scripts"
+showcaseBtn.BackgroundColor3 = Color3.fromRGB(50,150,250)
+showcaseBtn.Visible = false
+local showcaseCorner = Instance.new("UICorner", showcaseBtn)
+showcaseCorner.CornerRadius = UDim.new(0,8)
+
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    showcaseBtn.Visible = true
+end)
+showcaseBtn.MouseButton1Click:Connect(function()
+    frame.Visible = true
+    showcaseBtn.Visible = false
+end)
+
+--== Fake Inventory ==--
+local inventory = {}
+local inventoryFrame = Instance.new("Frame", frame)
+inventoryFrame.Size = UDim2.new(1,-20,0,100)
+inventoryFrame.Position = UDim2.new(0,10,0,40)
+inventoryFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+local invCorner = Instance.new("UICorner", inventoryFrame)
+invCorner.CornerRadius = UDim.new(0,8)
+
+local invLabel = Instance.new("TextLabel", inventoryFrame)
+invLabel.Size = UDim2.new(1,0,1,0)
+invLabel.BackgroundTransparency = 1
+invLabel.Text = "Fake Inventory:\n(empty)"
+invLabel.TextColor3 = Color3.fromRGB(255,255,255)
+invLabel.Font = Enum.Font.Code
+invLabel.TextScaled = true
+
+local function updateInventory()
+    local text = "Fake Inventory:\n"
+    if next(inventory) == nil then
+        text = text .. "(empty)"
+    else
+        for item,count in pairs(inventory) do
+            text = text .. item.." x"..count.."\n"
+        end
+    end
+    invLabel.Text = text
+end
+
+--== Buttons ==--
+local dupBtn = Instance.new("TextButton", frame)
+dupBtn.Size = UDim2.new(0.8,0,0,30)
+dupBtn.Position = UDim2.new(0.1,0,0.5,0)
+dupBtn.Text = "Duplicate Item"
+dupBtn.BackgroundColor3 = Color3.fromRGB(60,180,75)
+dupBtn.MouseButton1Click:Connect(function()
+    local item = "Godly Sprinkler"
+    inventory[item] = (inventory[item] or 0) + 1
+    updateInventory()
+end)
+
+local eggBtn = Instance.new("TextButton", frame)
+eggBtn.Size = UDim2.new(0.8,0,0,30)
+eggBtn.Position = UDim2.new(0.1,0,0.65,0)
+eggBtn.Text = "Randomize Egg"
+eggBtn.BackgroundColor3 = Color3.fromRGB(60,120,200)
+
+local function showFloatingText(part, text)
+    local billboard = Instance.new("BillboardGui", part)
+    billboard.Size = UDim2.new(0,200,0,50)
+    billboard.StudsOffset = Vector3.new(0,3,0)
+    billboard.Adornee = part
+    billboard.AlwaysOnTop = true
+    local label = Instance.new("TextLabel", billboard)
+    label.Size = UDim2.new(1,0,1,0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255,255,0)
+    label.Font = Enum.Font.GothamBold
+    label.TextScaled = true
+    game:GetService("Debris"):AddItem(billboard,3)
+end
+
+--== Egg Randomizer with Showcase ==--
+eggBtn.MouseButton1Click:Connect(function()
+    local pets = {"Dragonfly","Giant Ant","Snail","Butterfly","Firefly"}
+    local choice = pets[math.random(1,#pets)]
+    local eggPart = workspace:FindFirstChild("BugEgg") or workspace:FindFirstChildWhichIsA("Part")
+    if eggPart then
+        showFloatingText(eggPart,"Randomized: "..choice)
+        local showcase = Instance.new("BillboardGui", eggPart)
+        showcase.Size = UDim2.new(0,250,0,80)
+        showcase.StudsOffset = Vector3.new(0,5,0)
+        showcase.AlwaysOnTop = true
+        local box = Instance.new("Frame", showcase)
+        box.Size = UDim2.new(1,0,1,0)
+        box.BackgroundColor3 = Color3.fromRGB(30,30,30)
+        local boxCorner = Instance.new("UICorner", box)
+        boxCorner.CornerRadius = UDim.new(0,12)
+        local label = Instance.new("TextLabel", box)
+        label.Size = UDim2.new(1,0,1,0)
+        label.BackgroundTransparency = 1
+        label.Text = "🐾 "..choice.." Showcase"
+        label.TextColor3 = Color3.fromRGB(0,255,0)
+        label.Font = Enum.Font.GothamBold
+        label.TextScaled = true
+        game:GetService("Debris"):AddItem(showcase,3)
+    end
+end)
+
+--== Mutation Finder with Showcase ==--
+local mutBtn = Instance.new("TextButton", frame)
+mutBtn.Size = UDim2.new(0.8,0,0,30)
+mutBtn.Position = UDim2.new(0.1,0,0.8,0)
+mutBtn.Text = "Mutation Finder"
+mutBtn.BackgroundColor3 = Color3.fromRGB(200,120,60)
+
+mutBtn.MouseButton1Click:Connect(function()
+    local muts = {"Rainbow Mutation","Golden Mutation","Giant Mutation","Shadow Mutation"}
+    local choice = muts[math.random(1,#muts)]
+    local machine = workspace:FindFirstChild("MutationMachine") or workspace:FindFirstChildWhichIsA("Part")
+    if machine then
+        showFloatingText(machine,"Found: "..choice)
+        local showcase = Instance.new("BillboardGui", machine)
+        showcase.Size = UDim2.new(0,250,0,80)
+        showcase.StudsOffset = Vector3.new(0,6,0)
+        showcase.AlwaysOnTop = true
+        local box = Instance.new("Frame", showcase)
+        box.Size = UDim2.new(1,0,1,0)
+        box.BackgroundColor3 = Color3.fromRGB(35,35,35)
+        local boxCorner = Instance.new("UICorner", box)
+        boxCorner.CornerRadius = UDim.new(0,12)
+        local label = Instance.new("TextLabel", box)
+        label.Size = UDim2.new(1,0,1,0)
+        label.BackgroundTransparency = 1
+        label.Text = "🌈 "..choice.." Found!"
+        label.TextColor3 = Color3.fromRGB(255,200,0)
+        label.Font = Enum.Font.GothamBold
+        label.TextScaled = true
+        game:GetService("Debris"):AddItem(showcase,3)
+    end
+end)
